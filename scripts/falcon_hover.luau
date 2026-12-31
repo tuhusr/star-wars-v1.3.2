@@ -52,7 +52,7 @@ end
 local function near(value: number, want: number, dt: number, tau: number): number return value + (want - value) * (1 - exp(-dt / tau)) end
 local function sound(name: string, volume: number): any
     vise.log("falcon sound: " .. name)
-    local ok, id = pcall(vise.audio.play_at, "falcon/" .. name .. ".wav", p.x, p.y, p.z, { volume = volume, near = 30, far = 500 })
+    local ok, id = pcall(vise.audio.play_at, "falcon/" .. name .. ".wav", p.x, p.y, p.z, { volume = volume, near = 8, far = 220 })
     return if ok then id else nil
 end
 local function loop_off()
@@ -437,6 +437,7 @@ local function tick(dt: number)
         try("VEHICLE::SET_VEHICLE_ENGINE_ON", "h,b,b,b->", ship, false, true, true) -- this script flies it, not the jet
         try("AUDIO::ENABLE_STALL_WARNING_SOUNDS", "h,b->", ship, false)
     end
+    Kit.hear() -- sounds fade and pan by where the camera is
     running(dt)
     moving_parts(dt)
     local ignition = pressed("engine", "I", "A")

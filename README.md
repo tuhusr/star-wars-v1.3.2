@@ -5,7 +5,7 @@
 - **Lightsaber:** cut with it
 
 ## Install (drag and drop)
-1. Download **StarWars-v1.3.1.zip** from **Releases** (not the Code button).
+1. Download **StarWars-v1.3.2.zip** from **Releases** (not the Code button).
 2. Extract it. You get one folder: `StarWars`.
 3. Close the game.
 4. Drag `StarWars` into **VODKA\packages**. Make the `packages` folder if there is none.
