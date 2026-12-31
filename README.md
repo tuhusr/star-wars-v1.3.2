@@ -1,7 +1,17 @@
 # Star Wars
 
-Files sit where they go under the VODKA folder. `.\sync.ps1 install|collect -Vodka "<VODKA folder>"`, game closed.
-After a change: collect, raise VERSION.txt, commit, `git tag v<version>`, `git push --follow-tags`. Pull before editing.
-Models, sounds, pictures and game files are not in here.
+The Millennium Falcon, called in with your phone (F12 > Millennium Falcon > Call the Falcon), flyable, with engine sounds. In hand flight I (pad A) starts and shuts off the engines. Also Darth Vader and a lightsaber.
 
-Darth Vader needs anime-battle installed too (it uses its shared battle files).
+![Millennium Falcon on the beach](docs/1.jpg)
+*Millennium Falcon on the beach*
+
+![Darth Vader model (preview render)](docs/2.jpg)
+*Darth Vader model (preview render)*
+
+## Status
+
+Falcon and Vader are still in testing. Vader needs anime-battle installed too.
+
+## Install
+
+Close the game, then: `.\sync.ps1 install -Vodka "<VODKA folder>"`. After your own edits, `.\sync.ps1 collect`, raise `VERSION.txt`, commit and push. Models and sounds travel in the full zip.
