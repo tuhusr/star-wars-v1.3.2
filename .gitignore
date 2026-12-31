@@ -1,0 +1,8 @@
+*.rpf
+*.z*
+*.dgtex
+*.wav
+*.pcm
+*.png
+*.log
+mods-backup/
