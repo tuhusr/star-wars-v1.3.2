@@ -5,10 +5,14 @@
 - **Lightsaber:** cut with it
 
 ## Install (drag and drop)
-1. Close the game.
-2. Download **star-wars-v1.2.0-drag-and-drop.zip** from **Releases** on the right of this page, and unzip it.
-3. Open `drag-into-VODKA`, select all three folders and drag them into your **VODKA** folder.
-4. Choose **Replace the files**.
+1. Download **StarWars-v1.3.0.zip** from **Releases** (not the Code button).
+2. Extract it. You get one folder: `StarWars`.
+3. Close the game.
+4. Drag `StarWars` into **VODKA\packages**. Make the `packages` folder if there is none.
+
+**Remove it:** delete that folder.
+
+**Had an older copy?** Delete these from VODKA first: `falcon*.luau`, `battle_vader*.luau`, `sw_switch.luau` in `scripts`, and `battle-cut.asi`, `battle-save-hold.asi` in `plugins`.
 
 ## Open the Star Wars menu
 
