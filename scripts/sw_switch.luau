@@ -23,6 +23,7 @@ page = UI.page({
     end,
 })
 UI.open_with(page, { key = "F1" })
+vise.on_tick(UI.tick) -- reads F1 and draws the menu
 
 -- what is on now, so the switches show it
 for index, id in { "vader", "falcon" } do
