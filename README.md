@@ -4,13 +4,17 @@
 - **Darth Vader:** wear the suit
 - **Lightsaber:** cut with it
 
+## Open the Star Wars menu
+
+- Press **F1** (keyboard only; no controller button).
+- Move with **arrows** / **D-pad**, choose with **Enter** / **A**, change tab with **Q, E** / **LB, RB**, go back with **Backspace** / **B**.
+
 ## Millennium Falcon
 
 ![Millennium Falcon on the beach](docs/1.jpg)
 
 ### Call it
-- **Open the menu:** **F12** (keyboard only). Move with **arrows** / **D-pad**, choose with **Enter** / **A**, change tab with **Q, E** / **LB, RB**, go back with **Backspace** / **B**.
-- Go to **Millennium Falcon > Call the Falcon**.
+- Press **F1**, then **Millennium Falcon > Call the Falcon**.
 - Your character phones, the ship flies over, lands and lowers its ramp.
 - He walks in, takes the cockpit, and then **you fly it**.
 
@@ -32,7 +36,7 @@
 ![Darth Vader in game](docs/2.jpg)
 
 ### Put it on
-- Press **F12** (keyboard) and open the **Darth Vader** tab.
+- Press **F1** and open the **Darth Vader** tab.
 - Choose **Play as Darth Vader**. Your character becomes Vader, cape and all.
 - Use the same tab to be yourself again.
 - You hear his breathing the whole time.
@@ -53,7 +57,6 @@
 - **Nothing from the anime-battle mod.** Star Wars has its own files.
 - The suit, ship and slash models and the sounds, from the full zip (this repo holds the code).
 - VI Emotes, for the saber arm moves.
-- The F12 mod menu to switch the suit and the Falcon on. That menu is not part of this repo yet.
 
 ## Still being checked
 - Both are still in testing.
