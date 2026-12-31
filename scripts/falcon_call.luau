@@ -609,8 +609,21 @@ local function give_up(why: string)
     ship, board, stage = nil, nil, "off"
     vise.events.emit("falcon:called", { done = false, why = why })
 end
+-- Calling it just puts it there, parked (owner, 2026-12-31); the flight-in film only with { film = true }
+local again = 0
+vise.on_tick(function(dt: number)
+    if again > 0 then
+        again -= dt
+        if again <= 0 then vise.events.emit("falcon:switch", { on = true }) end
+    end
+end)
 vise.events.on("falcon:call", function(how: any)
     if stage ~= "off" then return end
+    if not (type(how) == "table" and how.film == true) then
+        vise.events.emit("falcon:switch", { on = false }) -- one at a time
+        again = 0.5
+        return
+    end
     local h = me()
     if h == nil then return end
     local x, y, z = Kit.at(h)

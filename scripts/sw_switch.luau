@@ -14,11 +14,7 @@ page = UI.page({
         { name = "Millennium Falcon", rows = {
             UI.toggle("Millennium Falcon", false, function(on: boolean)
                 vise.events.emit("falcon:switch", { on = on })
-            end, { id = "falcon", desc = "Puts the Falcon in front of you. It takes 35 m of open ground. Land before turning it off." }),
-            UI.action("Call the Falcon", function()
-                page:close()
-                vise.events.emit("falcon:call", {})
-            end, { desc = "It flies in, lands, lets its ramp down and takes you up. Stand on open, flat ground." }),
+            end, { id = "falcon", desc = "Puts the Falcon in front of you, parked. 35 m of open ground. Walk up the ramp; F / Y in the cockpit flies it." }),
         } },
     },
     on_open = function()

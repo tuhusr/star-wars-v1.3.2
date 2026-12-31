@@ -11,25 +11,28 @@
 
 ## Millennium Falcon
 
-![Millennium Falcon on the beach](docs/1.jpg)
+![The Falcon](docs/1.jpg)
 
-### Call it
-- Press **F1**, then **Millennium Falcon > Call the Falcon**.
-- Your character phones, the ship flies over, lands and lowers its ramp.
-- He walks in, takes the cockpit, and then **you fly it**.
+### Get it
+- Press **F1 > Millennium Falcon** and switch it on. It appears parked in front of you.
+- Walk up the ramp and through to the cockpit.
+- In the cockpit press **F** / **Y** to take the seat. The engines start by themselves.
 
 ### Fly it
+
 | What you do | Keyboard | Controller |
 |---|---|---|
-| Start or shut off engines | I | A |
-| Hover (land like a helicopter) on or off | G | Click left stick |
-| Up / down | W / S | RT / LT |
-| Forward / back | Shift / Ctrl | Left stick up / down |
-| Slide left / right | A / D | Left stick left / right |
-| Turn left / right | Q / E | LB / RB |
-| Get up and open the ramp (landed) | F | Y |
+| Nose up / down | Up / Down arrows | Left stick up / down |
+| Roll (all the way round) | Left / Right arrows | Left stick left / right |
+| Turn | A / D | LB / RB |
+| Faster / brake | W / S | RT / LT |
+| Lift off | W | RT or left stick up |
+| Land (when low) | X twice | X twice |
+| Get up / sit down (landed) | F | Y |
 
-- To get back in, walk up the ramp.
+- It flies like a fighter jet, loops and rolls included.
+- When you are low over level ground, **Double-tap X to land** appears.
+- Move the stick to take over from the autoland.
 
 ## Darth Vader (suit)
 

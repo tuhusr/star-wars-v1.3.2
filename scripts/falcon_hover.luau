@@ -68,7 +68,7 @@ local function running(dt: number)
     if not engine then return end
     if holdoff > 0 then return end
     local name, volume, long = "hover", 0.8, 7.6
-    if mode == "down" then volume = 0.35 elseif mode == "fly" then name, long = "cruise", 11.2 end
+    if mode == "down" then volume = 0.35 elseif math.abs(v.f) > 40 then name, long = "cruise", 11.2 end
     hum -= dt
     if loop_key ~= name .. volume or hum <= 0 then
         if loop_key ~= name .. volume then loop_off() end
@@ -91,12 +91,13 @@ local function stick(k: string): number
     if not ok or type(x) ~= "number" or math.abs(x) < 0.14 then return 0 end
     return x
 end
-local function hands(): (number, number, number, number)
-    local up = key("W") - key("S") + math.max(stick("RT"), 0) - math.max(stick("LT"), 0)
-    local ahead = key("SHIFT") - key("CTRL") + stick("LY")
-    local right = key("D") - key("A") + stick("LX")
-    local left = key("Q") - key("E") + pad("LB") - pad("RB")
-    return clamp(up, -1, 1), clamp(ahead, -1, 1), clamp(right, -1, 1), clamp(left, -1, 1)
+-- as the fighter jet is flown, with no limits (owner, 2026-12-31); the stick pushed up raises the nose
+local function hands(): (number, number, number, number) -- nose up, throttle, roll right, yaw right
+    local up = key("UP") - key("DOWN") + stick("LY")
+    local go = key("W") - key("S") + math.max(stick("RT"), 0) - math.max(stick("LT"), 0)
+    local roll = key("RIGHT") - key("LEFT") + stick("LX")
+    local yaw = key("D") - key("A") + pad("RB") - pad("LB")
+    return clamp(up, -1, 1), clamp(go, -1, 1), clamp(roll, -1, 1), clamp(yaw, -1, 1)
 end
 local held: { [string]: boolean } = {}
 local function pressed(name: string, k: string, b: string): boolean -- once for each press
@@ -172,7 +173,13 @@ end
 
 -- ---------- what he walks on while it stands: the game's racing ramp, unseen (see falcon_call.luau)
 local OWN = math.atan2(1.709, 4.72)
-local FLOORS = { { { 3.175, 8.0, -1.42 }, { 3.175, 3.40, 0.57 }, true }, { { 3.175, 3.42, 0.60 }, { 3.175, 0, 0.60 }, false } }
+local FLOORS = { -- ramp to cockpit, as falcon_call.luau lays them
+    { { 3.175, 8.0, -1.42 }, { 3.175, 3.40, 0.57 }, true }, { { 3.175, 3.42, 0.60 }, { 3.175, 0, 0.60 }, false },
+    { { 3.80, 0.10, 0.60 }, { 5.00, 0.10, 1.77 }, true }, { { 6.50, -1.5, 1.77 }, { 6.50, 3.0, 1.77 }, false },
+    { { 5.40, 2.40, 1.775 }, { 7.60, 5.10, 1.775 }, false }, { { 7.40, 4.80, 1.78 }, { 9.00, 5.95, 2.49 }, true },
+    { { 9.00, 5.95, 2.49 }, { 10.6, 7.10, 2.49 }, false }, { { 9.60, 6.95, 2.50 }, { 11.1, 8.35, 2.78 }, true },
+    { { 11.28, 8.40, 2.75 }, { 11.28, 11, 2.75 }, false },
+}
 local laid = false
 local function floors(dt: number)
     if #slabs == 0 then
@@ -217,17 +224,40 @@ local function free(on: boolean)
 end
 local function gear_up() if ship ~= nil then try("VEHICLE::CONTROL_LANDING_GEAR", "h,i32->", ship, 3) end end -- the jet's legs never come out: the Falcon has its own
 
-local function start_hover()
+local landing, tapped, told = false, -1, false
+local clockf, boost = 0, 0
+-- which way it points, as three directions, so it can loop and roll all the way round
+local F, U, S = { 0, 1, 0 }, { 0, 0, 1 }, { 1, 0, 0 } -- forward, up, right
+local function point()
+    F = { turned({ 0, 1, 0 }, p.pitch, p.roll, p.yaw) }
+    U = { turned({ 0, 0, 1 }, p.pitch, p.roll, p.yaw) }
+    S = { turned({ 1, 0, 0 }, p.pitch, p.roll, p.yaw) }
+end
+local function spin(a: { number }, b: { number }, angle: number): ({ number }, { number }) -- a turns toward b
+    local c, n = cos(angle), sin(angle)
+    return { a[1] * c + b[1] * n, a[2] * c + b[2] * n, a[3] * c + b[3] * n }, { b[1] * c - a[1] * n, b[2] * c - a[2] * n, b[3] * c - a[3] * n }
+end
+local function angles()
+    p.pitch = math.asin(clamp(F[3], -1, 1))
+    p.yaw = math.atan2(-F[1], F[2])
+    p.roll = math.atan2(-S[3], U[3])
+end
+local rate = { 0, 0, 0 }
+local function solid(on: boolean) if ship ~= nil then try("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", ship, on, on, false) end end
+local function start_flight()
     if ship == nil then return end
     read()
     local ok, x, y, z = try("ENTITY::GET_ENTITY_VELOCITY", "h->v3", ship)
     if not ok or type(x) ~= "number" then x, y, z = 0, 0, 0 end
-    v.f, v.s, v.u, v.turn = y * cos(p.yaw) - x * sin(p.yaw), x * cos(p.yaw) + y * sin(p.yaw), clamp(z, -25, 25), 0
-    hold, mode = p.z, "hover"
+    v.f, v.s, v.u, v.turn = y * cos(p.yaw) - x * sin(p.yaw), 0, z, 0
+    mode, landing, boost = "fly", false, 0
+    rate = { 0, 0, 0 }
+    point()
+    solid(true)
     gear_up()
     feel()
-    hint("Hover: W and S up and down, Shift and Ctrl forward and back, A and D to the sides, Q and E turn. G flies on.")
-    say(string.format("hovers from %.0f m a second at %.0f m", v.f, p.z))
+    hint("Left stick: nose and roll. LB / RB: turn. RT / LT: faster, brake. Near the ground, double-tap X to land.")
+    say(string.format("flies from %.0f m", p.z))
 end
 local function set_down()
     p.pitch, p.roll, p.z = 0, 0, ground + FEET - 0.03
@@ -242,52 +272,58 @@ local function set_down()
     say(string.format("stands at %.1f %.1f %.2f, ground %.2f", p.x, p.y, p.z, ground))
 end
 
-local stuck = 0
--- one moment of hovering. wanted: speeds; away: it is on its way to flying
-local function hover(dt: number, away: boolean)
-    local up, ahead, right, left = hands()
-    if away then up, ahead, right, left = 0.25, 2, 0, 0 end
+local TOP, REVERSE, THRUST, BRAKE, LOW = 170, 25, 55, 80, 30
+local function fly(dt: number)
+    local up, go, roll, yaw = hands()
     local above = p.z - FEET - ground
-    -- the nearer the ground, the slower: it cannot be slammed down
-    local sink = math.min(SINK, 0.40 + math.max(above - 0.4, 0) * 0.42)
-    local slow = clamp(above / 6, 0.12, 1) -- and it does not race along with its feet in the sand
-    local wf = (if ahead > 0 then ahead * FORWARD else ahead * BACK) * slow
-    local ws, wu = right * SIDE * slow, if up > 0 then up * RISE else up * sink
-    local function toward(now: number, want: number, tau: number, most: number): number
-        local step = (want - now) * (1 - exp(-dt / tau))
-        return clamp(step, -most * dt, most * dt)
+    clockf += dt
+    local low = above < LOW and not wet and level
+    if low and not told and not landing then hint("Double-tap X to land.") end
+    if above > LOW + 8 then told = false elseif low then told = true end
+    if pressed("land", "X", "X") then
+        if clockf - tapped < 0.45 then
+            tapped = -1
+            if landing then landing = false hint("Landing off.")
+            elseif low then landing = true hint("Landing. Move the stick to take over.")
+            else hint(if above >= LOW then "Too high to land. Go lower." else "No level ground here.") end
+        else tapped = clockf end
     end
-    local df, ds, du = toward(v.f, wf, 0.9, if away then 26 else PULL), toward(v.s, ws, 0.9, PULL), toward(v.u, wu, if wu > v.u and v.u < 0 then 0.22 else 0.45, PULL_UP + math.abs(v.u) * 2)
-    v.f, v.s, v.u = v.f + df, v.s + ds, v.u + du
-    v.turn = near(v.turn, left * TURN * (0.35 + 0.65 * slow), dt, 0.35)
-    p.yaw += v.turn * dt
-    -- it leans the way it speeds up, nose up when it brakes
-    local fade = clamp(above / 2.5, 0, 1)
-    local pitch = clamp(-(df / dt) * 0.016 - v.f * 0.0016, -LEAN, LEAN) * fade
-    local roll = clamp((ds / dt) * 0.016 + v.s * 0.004 - v.turn * v.f * 0.006, -LEAN, LEAN) * fade
-    calm += dt
-    p.pitch = near(p.pitch, pitch + rad(0.35) * sin(calm * 0.9) * fade, dt, 0.4)
-    p.roll = near(p.roll, roll + rad(0.5) * sin(calm * 0.7 + 1) * fade, dt, 0.4)
-    hold += v.u * dt
-    local floor = ground + FEET + (if wet then 2.2 elseif not level then 0.35 else -0.03)
-    if hold < floor then hold, v.u = floor, math.max(v.u, 0) end
-    hold = clamp(hold, p.z - 3, p.z + 3)
+    if landing and (math.abs(up) > 0.5 or math.abs(go) > 0.5 or math.abs(roll) > 0.5) then landing = false hint("Landing off.") end
+    if landing then
+        angles()
+        p.pitch, p.roll = near(p.pitch, 0, dt, 0.35), near(p.roll, 0, dt, 0.35)
+        point()
+        rate = { 0, 0, 0 }
+        v.f = near(v.f, 0, dt, 0.4)
+    else
+        rate[1], rate[2], rate[3] = near(rate[1], up * 1.8, dt, 0.1), near(rate[2], roll * 3.2, dt, 0.1), near(rate[3], yaw * 1.3, dt, 0.12)
+        F, U = spin(F, U, rate[1] * dt)
+        S, U = spin(S, { -U[1], -U[2], -U[3] }, rate[2] * dt)
+        U = { -U[1], -U[2], -U[3] }
+        F, S = spin(F, S, rate[3] * dt)
+        angles()
+        point()
+        if go > 0 then v.f = math.min(v.f + go * THRUST * dt, TOP)
+        elseif go < 0 then v.f = math.max(v.f + go * BRAKE * dt, -REVERSE)
+        else v.f = near(v.f, 0, dt, 12) end
+    end
+    boost = near(boost, 0, dt, 1.2)
     if ship == nil then return end
-    local vx, vy = v.s * cos(p.yaw) - v.f * sin(p.yaw), v.s * sin(p.yaw) + v.f * cos(p.yaw)
+    local vx, vy, vz = F[1] * v.f, F[2] * v.f, F[3] * v.f + boost
+    if landing then vz = -math.clamp(above * 0.9, 0.7, 9) end
+    local floor = ground + FEET - 0.03
+    if p.z < floor then vz = math.max(vz, (floor - p.z) * 4) end
+    v.u = vz
     try("ENTITY::SET_ENTITY_ROTATION", "h,v3,i32,b->", ship, p.pitch, p.roll, p.yaw, 2, false)
-    try("ENTITY::SET_ENTITY_VELOCITY", "h,v3->", ship, vx, vy, v.u + clamp((hold - p.z) * 4, -4, 4))
-    stuck += dt
-    if up <= 0 and not away and above < 3 and stuck >= 1 then -- why it does not stand, once a second
-        stuck = 0
-        say(string.format("not down yet: above %.2f, level %s, water %s, legs down %s, speed %.1f, up speed %.2f, at %.1f %.1f", above, tostring(level), tostring(wet), tostring(Parts.down()), math.abs(v.f) + math.abs(v.s), v.u, p.x, p.y))
-    end
-    if not away and not wet and level and above < 0.12 and Parts.down() and up <= 0 and math.abs(v.f) + math.abs(v.s) < 2.5 then
+    try("ENTITY::SET_ENTITY_VELOCITY", "h,v3->", ship, vx, vy, vz)
+    if landing and above < 0.2 and Parts.down() and math.abs(v.f) < 4 then
+        landing = false
         set_down()
         loop_off()
         holdoff = 3
         sound("touch", 0.8)
         steam(LEG_JETS, 1.1, 0.4)
-        hint("Down. I shuts the engines off. Leave the ship and the ramp opens.")
+        hint("Down. F / Y: get up and walk out.")
     end
 end
 
@@ -308,21 +344,22 @@ local function ramp_to(n: number)
     say(if n == 1 then "ramp down" else "ramp up")
 end
 local out, found = 0, 0
-local function leave(me: string)
-    local x, y, z = at({ 3.175, 2.2, 0.62 + 1 })
+local seated = false
+local function leave(me: string) -- he gets up where the pilot's seat is and walks out by himself
+    local x, y, z = at({ 11.2, 9.4, 2.75 + 1 })
     try("TASK::CLEAR_PED_TASKS_IMMEDIATELY", "h->", me)
     try("ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "h,v3,b,b,b,f32->", me, x, y, z, false, false, false, 0)
-    try("ENTITY::SET_ENTITY_HEADING", "h,f32->", me, p.yaw)
+    try("ENTITY::SET_ENTITY_HEADING", "h,f32->", me, p.yaw + pi)
     ramp_to(1)
     out = 0
-    say("he leaves")
+    say("he gets up")
 end
 local function board_it(me: string)
     if ship == nil then return end
     try("PED::SET_PED_INTO_VEHICLE", "h,h,i32->", me, ship, -1)
     ramp_to(0)
-    if not engine then power(false) end
-    hint(if engine then "W lifts off, straight up. G flies on." else "I (pad A) starts the engines.")
+    if not engine then power(true) warm, holdoff = 2.0, 4.4 sound("start", 0.9) end
+    hint("RT or left stick up (W) lifts off. F / Y gets up.")
     say("he is aboard")
 end
 
@@ -330,7 +367,8 @@ local function let_go()
     for _, id in jets do try("GRAPHICS::STOP_PARTICLE_FX_LOOPED", "i32->", id) end
     table.clear(jets)
     no_floors()
-    if ship ~= nil and Kit.there(ship) and (mode == "down" or mode == "hover") then free(true) end
+    landing, told = false, false
+    if ship ~= nil and Kit.there(ship) then free(true) solid(true) end
     loop_off()
     Parts.drop()
     ship, board, mode, open, wish, hung, engine = nil, nil, "none", 0, 0, false, false
@@ -338,15 +376,10 @@ end
 local low_down = true
 local function moving_parts(dt: number)
     local above = p.z - FEET - ground
-    if mode == "down" then low_down = true
-    elseif mode == "fly" or mode == "away" then low_down = false
+    if mode == "down" or landing then low_down = true
     elseif above < 14 and v.u < -0.3 then low_down = true
     elseif above > 3.5 and v.u > 0.3 then low_down = false end
     local speed = math.abs(v.f) / 60
-    if mode == "fly" then
-        local s: any = ask("ENTITY::GET_ENTITY_SPEED", "h->f32", ship)
-        speed = (if type(s) == "number" then s else 0) / 90
-    end
     Parts.set(dt, ship :: string, low_down, engine, speed)
 end
 local function tick(dt: number)
@@ -381,9 +414,8 @@ local function tick(dt: number)
         find_board()
         hung = true
         if ask("PED::IS_PED_IN_VEHICLE", "h,h,b->b", me, ship, false) == true then
-            mode, engine = "fly", true
-            gear_up()
-            hint("G, or a click on the left stick: hover like a helicopter, to land anywhere.")
+            engine = true
+            start_flight()
         else
             found += 1
             if board == nil or found < 3 then ship = nil return end -- its ramp is still being made and hung
@@ -402,19 +434,17 @@ local function tick(dt: number)
     local aboard = ask("PED::IS_PED_IN_VEHICLE", "h,h,b->b", me, ship, false) == true
     press -= dt
     if ship ~= nil then
-        try("VEHICLE::SET_VEHICLE_ENGINE_ON", "h,b,b,b->", ship, engine and mode == "fly", true, true)
+        try("VEHICLE::SET_VEHICLE_ENGINE_ON", "h,b,b,b->", ship, false, true, true) -- this script flies it, not the jet
         try("AUDIO::ENABLE_STALL_WARNING_SOUNDS", "h,b->", ship, false)
     end
     running(dt)
     moving_parts(dt)
     local ignition = pressed("engine", "I", "A")
-    local toggle = pressed("hover", "G", "LS") and press <= 0
     local leaving = pressed("leave", "F", "Y")
     if mode ~= "down" then
         read()
         if not aboard then -- he jumped out in the air: the jet is the game's again
-            if mode ~= "fly" then free(true) end
-            mode = "fly"
+            free(true)
             local x, y, z = Kit.at(me)
             if x == nil or (x - p.x) ^ 2 + (y - p.y) ^ 2 + (z - p.z) ^ 2 > 400 ^ 2 then let_go() end
             return
@@ -422,30 +452,7 @@ local function tick(dt: number)
         feel()
     end
     if mode == "fly" then
-        if toggle then
-            press = 0.6
-            start_hover()
-        end
-    elseif mode == "hover" then
-        if toggle then
-            press = 0.6
-            mode = "away"
-            gear_up()
-            say("flies on")
-        end
-        hover(dt, mode == "away")
-    elseif mode == "away" then
-        if toggle then
-            press = 0.6
-            mode = "hover"
-        end
-        hover(dt, mode == "away")
-        if v.f > 66 then
-            mode = "fly"
-            gear_up()
-            hint("G hovers again.")
-            say("is let go at 66 m a second")
-        end
+        fly(dt)
     elseif mode == "down" then
         swing(dt)
         if aboard then
@@ -456,12 +463,16 @@ local function tick(dt: number)
                 power(not engine)
                 if engine then warm, holdoff = 3.5, 4.4 sound("start", 0.9) else holdoff = 3.5 sound("stop", 0.9) end
                 say(if engine then "engine on" else "engine off")
-            elseif leaving and open == 0 then
+            elseif leaving then
                 leave(me)
-            elseif up > 0.3 and engine and warm <= 0 and open == 0 and wish == 0 then
+            elseif (up > 0.3 or select(2, hands()) > 0.3 or key("W") > 0) and engine and warm <= 0 and open == 0 and wish == 0 then
                 no_floors()
                 free(true)
-                v.f, v.s, v.u, v.turn, hold, mode = 0, 0, 0.5, 0, p.z, "hover"
+                v.f, v.s, v.u, v.turn, mode, told, boost = 0, 0, 7, 0, "fly", true, 7
+                p.pitch, p.roll = 0, 0
+                rate = { 0, 0, 0 }
+                point()
+                solid(true)
                 loop_off()
                 holdoff = 5
                 sound("lift", 0.8)
@@ -475,12 +486,16 @@ local function tick(dt: number)
             -- the door opens as he comes to it, and stays open until he is well away
             local d = math.sqrt((x - 3.175) ^ 2 + (y - 9) ^ 2)
             ramp_to(if d < 14 or (wish == 1 and d < 30) then 1 else 0)
-            if open == 1 and out > 3 and math.abs(x - 3.175) < 0.75 and y < 2.0 and y > -0.6 and z > 0.9 and z < 2.6 then board_it(me) end
+            solid(x * x + y * y > 20 * 20) -- near it, the jet's own shape inside the ship must not be in his way
+            if x > 10.2 and x < 12.4 and y > 8.8 and y < 11.5 and z > 2.8 and z < 4.8 then -- in the cockpit
+                if not seated then seated = true hint("F / Y: take the pilot's seat.") end
+                if leaving then board_it(me) end
+            else seated = false end
             if x * x + y * y > 600 * 600 then let_go() end
         end
     end
 end
-vise.events.on("falcon:call", function() scene = true end)
+vise.events.on("falcon:call", function(how: any) scene = type(how) == "table" and how.film == true end)
 vise.events.on("falcon:called", function() scene, quiet = false, 1.4 end)
 vise.on_tick(function(dt: number)
     local ok, err = pcall(tick, math.min(dt, 0.1))
