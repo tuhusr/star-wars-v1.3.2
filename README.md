@@ -1,6 +1,8 @@
 # Star Wars
 
-The Millennium Falcon you can call and fly, plus Darth Vader and his lightsaber.
+- **Millennium Falcon:** call it and fly it
+- **Darth Vader:** wear the suit
+- **Lightsaber:** cut with it
 
 ## Millennium Falcon
 
@@ -25,12 +27,31 @@ The Millennium Falcon you can call and fly, plus Darth Vader and his lightsaber.
 
 - To get back in, walk up the ramp.
 
-## Darth Vader
-- **F12 > Darth Vader > Play as Darth Vader**.
-- **Light or put out the saber:** **V** / **D-pad right**.
-- **Cut:** tap **LB** / **Q**. **Wide cut:** hold it, let go.
-- The blade itself is not drawn yet; its place glows red.
-- Needs the **anime-battle** mod installed too.
+## Darth Vader (suit)
+
+![Darth Vader in game](docs/2.jpg)
+
+### Put it on
+- Press **F12** (keyboard) and open the **Darth Vader** tab.
+- Choose **Play as Darth Vader**. Your character becomes Vader, cape and all.
+- Use the same tab to be yourself again.
+- You hear his breathing the whole time.
+
+## Lightsaber
+
+- You only get it while playing as Darth Vader.
+
+| What you do | Keyboard | Controller |
+|---|---|---|
+| Light or put out the saber | V | D-pad right |
+| Cut | Tap Q | Tap LB |
+| Wide cut | Hold Q, let go | Hold LB, let go |
+
+- The hilt is in his hand. The **blade is not drawn yet**; its place glows red.
+
+## You need
+- The **anime-battle** mod (Vader uses its shared files).
+- The suit model from the full zip. This repo holds the code only.
 
 ## Still being checked
 - Both are still in testing.
