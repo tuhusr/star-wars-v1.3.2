@@ -2,7 +2,7 @@
 -- Calling in the Falcon: Jason phones, the ship roars over his head, banks round, lands before him, lets its ramp down, he walks in, it lifts off and flies; then the stick is the player's.
 -- F12 > Millennium Falcon > Call the Falcon, or the event falcon:call { film = true: at sunset }. Needs falcon.luau (which takes the ship over at the end), ramp.py's ramp (it goes by the name of a boiler) and sounds in scripts\falcon.
 -- Everything is moved by this script from picture to picture along smooth curves. Places are the ship's own: right, ahead, up, in metres from its middle; its feet stand 1.52 below that.
-local Kit = require("battle_kit")
+local Kit = require("sw_kit")
 local Parts = require("falcon_parts")
 local try, ask, ramp, mix = Kit.try, Kit.ask, Kit.ramp, Kit.mix
 local okp, Phone = pcall(require, "falcon_phone")

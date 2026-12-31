@@ -1,7 +1,7 @@
 --!strict
 -- The Falcon's moving parts (parts.py): seven legs that go up into their wells behind 14 doors, and the engines' glow. Fixed to the ship, so they never trail it.
 -- One set per script: set(dt, ship, legs wanted down, engine running, how fast 0..1), and drop(). Places are the ship's own: right, ahead, up.
-local Kit = require("battle_kit")
+local Kit = require("sw_kit")
 local try = Kit.try
 local sin, cos, rad, clamp = math.sin, math.cos, math.rad, math.clamp
 local LEG, FOOT, DOOR, GLOW = "0xD314F5181331084C", "0xA5E52C7BC0680738", "0x0781E13426B493CF", "0x3981C7FC8CD0975B"

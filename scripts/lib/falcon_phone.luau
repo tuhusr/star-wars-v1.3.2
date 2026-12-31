@@ -6,7 +6,7 @@
 --   Phone.call(ped, 3)   the scenario stand_cellphone: he stands and looks at a phone, it does not go to his ear
 --   Phone.hang_up(ped)   puts it away with its own motion; Phone.hang_up(ped, true) drops it at once
 --   Phone.busy(ped)      true from taking it out until it is away: wait for false before he is sent walking
-local Kit = require("battle_kit")
+local Kit = require("sw_kit")
 local try, ask = Kit.try, Kit.ask
 local Phone = {}
 

@@ -3,7 +3,7 @@
 -- down and drifts where the stick points; the same button gives it back to the jet's own way of flying. Set down it stands on its legs by itself (the jet's wheels are gone). The leave button then opens the
 -- ramp and he stands at its top; whoever walks up it again sits at the controls. Owner, 2026-12-28: "I click a button and it turns into a helicopter flying mechanic so that way I just land like a helicopter".
 -- Works on any Falcon near the player: put there by falcon.luau or called (falcon_call.luau; nothing is done here while that scene plays). Places are the ship's own: right, ahead, up.
-local Kit = require("battle_kit")
+local Kit = require("sw_kit")
 local try, ask, mix = Kit.try, Kit.ask, Kit.mix
 local Parts = require("falcon_parts")
 local sin, cos, rad, pi, clamp, exp = math.sin, math.cos, math.rad, math.pi, math.clamp, math.exp

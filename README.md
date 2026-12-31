@@ -50,8 +50,10 @@
 - The hilt is in his hand. The **blade is not drawn yet**; its place glows red.
 
 ## You need
-- The **anime-battle** mod (Vader uses its shared files).
-- The suit model from the full zip. This repo holds the code only.
+- **Nothing from the anime-battle mod.** Star Wars has its own files.
+- The suit, ship and slash models and the sounds, from the full zip (this repo holds the code).
+- VI Emotes, for the saber arm moves.
+- The F12 mod menu to switch the suit and the Falcon on. That menu is not part of this repo yet.
 
 ## Still being checked
 - Both are still in testing.

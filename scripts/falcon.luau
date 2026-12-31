@@ -1,7 +1,7 @@
 --!strict
 -- Millennium Falcon: the game's fastest aircraft, the P-996 Lazer, whose model files are the Falcon's (make_falcon.py). This puts one in front of the player.
 -- F12 > Millennium Falcon. Events: falcon:ask -> falcon:there {on, why}; falcon:switch {on}.
-local Kit = require("battle_kit")
+local Kit = require("sw_kit")
 local try, ask = Kit.try, Kit.ask
 
 local JET = "0x6C0088BE0B1440A1" -- lazer

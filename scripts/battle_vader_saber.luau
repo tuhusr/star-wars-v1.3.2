@@ -3,9 +3,9 @@
 -- the sounds are from their Star Wars mods (vader-suit\saber). V on the keyboard or D-pad right lights it and puts it out. LB or Q: a tap cuts, held and
 -- let go is the wide cut -- Sukuna's slashes and arm poses (lib\battle_slash). The files hold no model of the blade, so none is drawn; its place glows red.
 -- Test without the suit: event vader:saber {on}.
-local Kit = require("battle_kit")
-local Stage = require("battle_stage")
-local Slash = require("battle_slash")
+local Kit = require("sw_kit")
+local Stage = require("sw_stage")
+local Slash = require("sw_slash")
 local BodyProp = require("body_prop")
 local try, ask = Kit.try, Kit.ask
 local MODEL = "glass_frag_tw3_09_rac_1m75_1m75" -- the hilt, in mods\stream\vader-saber
