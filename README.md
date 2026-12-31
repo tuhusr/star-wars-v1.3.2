@@ -4,6 +4,12 @@
 - **Darth Vader:** wear the suit
 - **Lightsaber:** cut with it
 
+## Install (drag and drop)
+1. Close the game.
+2. Download **star-wars-v1.2.0-drag-and-drop.zip** from **Releases** on the right of this page, and unzip it.
+3. Open `drag-into-VODKA`, select all three folders and drag them into your **VODKA** folder.
+4. Choose **Replace the files**.
+
 ## Open the Star Wars menu
 
 - Press **F1** (keyboard only; no controller button).
@@ -58,7 +64,7 @@
 
 ## You need
 - **Nothing from the anime-battle mod.** Star Wars has its own files.
-- The suit, ship and slash models and the sounds, from the full zip (this repo holds the code).
+- The models and sounds come in the release zip.
 - VI Emotes, for the saber arm moves.
 
 ## Still being checked
