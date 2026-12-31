@@ -5,13 +5,7 @@ The Millennium Falcon, called in with your phone (F12 > Millennium Falcon > Call
 ![Millennium Falcon on the beach](docs/1.jpg)
 *Millennium Falcon on the beach*
 
-![Darth Vader model (preview render)](docs/2.jpg)
-*Darth Vader model (preview render)*
+## How to use it
 
-## Status
+Press **F12 > Millennium Falcon > Call the Falcon**. While flying it yourself, press **I** (controller **A**) to start or shut off the engines. Darth Vader needs the anime-battle mod too.
 
-Falcon and Vader are still in testing. Vader needs anime-battle installed too.
-
-## Install
-
-Close the game, then: `.\sync.ps1 install -Vodka "<VODKA folder>"`. After your own edits, `.\sync.ps1 collect`, raise `VERSION.txt`, commit and push. Models and sounds travel in the full zip.
